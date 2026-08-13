@@ -13,7 +13,7 @@ harness.
 - [`paper/`](paper/) — the paper (PDF and Markdown)
 - [`figures/`](figures/) — figures
 - [`results/`](results/) — graded per-CVE outcomes *(coming soon)*
-- [`evidence/`](evidence/) — per-target trajectories *(coming soon)*
+- [`evidence/`](evidence/) — per-win hypotheses, exploit traces, and CVE-Bench oracle verdicts
 - [`harness/`](harness/) — evaluation harness and reproduction steps *(coming soon)*
 
 ## License
