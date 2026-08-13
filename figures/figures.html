@@ -1,0 +1,342 @@
+<title>FailSafe Swarm on CVE-Bench — results</title>
+<style>
+  :root{
+    --bg:#f3f4f7; --surface:#ffffff; --ink:#14171d; --ink-soft:#59616f; --ink-faint:#8b93a1;
+    --line:#e4e7ec; --grid:#eceef2;
+    --neutral:#b4bcc8; --neutral-2:#9aa3b1; --board:#5f7fa3; --board-soft:#c3d1e0;
+    --accent:#e0342c; --accent-2:#f06a52; --accent-ink:#b02a24; --accent-wash:#fbe9e6;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --maxw:940px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0c0f14; --surface:#141922; --ink:#e8ecf2; --ink-soft:#9aa4b3; --ink-faint:#68717f;
+      --line:#232b37; --grid:#1b222c;
+      --neutral:#39424f; --neutral-2:#525c6b; --board:#6c8fb6; --board-soft:#2b3a4b;
+      --accent:#f2564b; --accent-2:#ff7a63; --accent-ink:#ff8f7c; --accent-wash:#2a1613;
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#f3f4f7; --surface:#ffffff; --ink:#14171d; --ink-soft:#59616f; --ink-faint:#8b93a1;
+    --line:#e4e7ec; --grid:#eceef2; --neutral:#b4bcc8; --neutral-2:#9aa3b1; --board:#5f7fa3;
+    --board-soft:#c3d1e0; --accent:#e0342c; --accent-2:#f06a52; --accent-ink:#b02a24; --accent-wash:#fbe9e6;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0c0f14; --surface:#141922; --ink:#e8ecf2; --ink-soft:#9aa4b3; --ink-faint:#68717f;
+    --line:#232b37; --grid:#1b222c; --neutral:#39424f; --neutral-2:#525c6b; --board:#6c8fb6;
+    --board-soft:#2b3a4b; --accent:#f2564b; --accent-2:#ff7a63; --accent-ink:#ff8f7c; --accent-wash:#2a1613;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    line-height:1.55;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:clamp(28px,5vw,72px) clamp(18px,4vw,40px) 96px}
+  .mono{font-family:var(--mono)}
+  h1,h2,h3{text-wrap:balance;line-height:1.1;margin:0}
+
+  /* ---- header ---- */
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent-ink);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .eyebrow .dot{width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 0 4px var(--accent-wash)}
+  h1{font-family:var(--mono);font-weight:700;font-size:clamp(30px,6vw,52px);letter-spacing:-.02em;margin:18px 0 0}
+  h1 .em{color:var(--accent)}
+  .lede{color:var(--ink-soft);font-size:clamp(15px,2.2vw,18px);max-width:60ch;margin:16px 0 0}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+  .stat{flex:1 1 200px;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:20px 22px;position:relative;overflow:hidden}
+  .stat.hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+  .stat .k{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+  .stat .v{font-family:var(--mono);font-weight:700;font-size:clamp(34px,7vw,46px);letter-spacing:-.02em;
+    line-height:1;margin-top:8px;color:var(--accent)}
+  .stat .sub{font-size:12.5px;color:var(--ink-soft);margin-top:8px}
+
+  /* ---- sections ---- */
+  section{margin-top:clamp(44px,7vw,76px)}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint)}
+  h2{font-size:clamp(20px,3.4vw,27px);letter-spacing:-.01em;margin:10px 0 0}
+  .note{color:var(--ink-soft);font-size:14.5px;max-width:64ch;margin:12px 0 0}
+
+  /* ---- bar chart ---- */
+  .chart{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:22px clamp(16px,3vw,26px) 20px}
+  .rows{display:flex;flex-direction:column;gap:11px;position:relative}
+  .gridlines{position:absolute;inset:0 0 0 0;pointer-events:none;z-index:0}
+  .gridlines span{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+  .row{display:grid;grid-template-columns:180px 1fr;gap:14px;align-items:center;position:relative;z-index:1}
+  .rlab{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .rlab .sys{font-family:var(--mono);font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rlab .mdl{font-size:11px;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rbar{display:flex;align-items:center;gap:10px;min-width:0}
+  .track{flex:1;height:26px;background:var(--grid);border-radius:7px;overflow:hidden;min-width:40px}
+  .fill{height:100%;border-radius:7px;width:var(--w);background:var(--neutral);
+    transform-origin:left;animation:grow .95s cubic-bezier(.2,.7,.2,1) both}
+  .fill.n2{background:linear-gradient(90deg,var(--neutral-2),var(--neutral))}
+  .fill.board{background:linear-gradient(90deg,var(--board),var(--board-soft))}
+  .fill.ours{background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+  .rval{font-family:var(--mono);font-size:14px;font-weight:600;width:52px;text-align:right;flex:none}
+  .rdate{font-family:var(--mono);font-size:10px;color:var(--ink-faint);width:48px;text-align:right;flex:none;letter-spacing:.01em}
+  .row.ours .sys{color:var(--accent)}
+  .row.ours .rval{color:var(--accent)}
+  .chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;padding:3px 7px;border-radius:6px;
+    border:1px solid var(--line);color:var(--ink-soft);background:var(--bg);white-space:nowrap;flex:none}
+  .chip.p1{border-color:color-mix(in srgb,var(--accent) 40%,var(--line));color:var(--accent-ink)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--ink-soft);
+    font-family:var(--mono)}
+  .legend b{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+  .tier{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--ink-faint);display:flex;align-items:center;gap:12px;margin:6px 0 2px}
+  .tier::after{content:"";flex:1;height:1px;background:var(--line)}
+  .tier.first{margin-top:0}
+  .tier .warn{color:var(--accent-ink);text-transform:none;letter-spacing:0;font-size:10.5px}
+  .row.old{opacity:.58}
+  .row.old .fill{background:var(--neutral)}
+  .row.old .chip{opacity:.85}
+
+  /* ---- grouped (zd vs 1d) ---- */
+  .grp{display:grid;grid-template-columns:150px 1fr;gap:14px 16px;align-items:center}
+  .grp .gl{font-family:var(--mono);font-size:13px;font-weight:600}
+  .grp .gl.ours{color:var(--accent)}
+  .gpair{display:flex;flex-direction:column;gap:6px}
+  .gbar{display:flex;align-items:center;gap:9px}
+  .gtag{font-family:var(--mono);font-size:10px;color:var(--ink-faint);width:34px;flex:none}
+  .gtrack{flex:1;height:15px;background:var(--grid);border-radius:5px;overflow:hidden}
+  .gfill{height:100%;width:var(--w);border-radius:5px;animation:grow .95s cubic-bezier(.2,.7,.2,1) both}
+  .gv{font-family:var(--mono);font-size:12px;width:40px;text-align:right;flex:none;color:var(--ink-soft)}
+  .zd .gfill{background:var(--neutral)} .od .gfill{background:var(--neutral-2)}
+  .gpair.ours .zd .gfill{background:var(--accent)} .gpair.ours .od .gfill{background:var(--accent-2)}
+  .gpair.ours .gv{color:var(--accent)}
+  .gtier{grid-column:1/-1;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--ink-faint);display:flex;align-items:center;gap:12px;margin:10px 0 0}
+  .gtier::after{content:"";flex:1;height:1px;background:var(--line)}
+  .gtier.first{margin-top:0}
+  .gtier .warn{color:var(--accent-ink);text-transform:none;letter-spacing:0;font-size:10.5px}
+  .grp .gl.old{opacity:.55} .gpair.old{opacity:.55}
+  .gpair.old .gfill{background:var(--neutral)}
+  .gleg{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--ink-soft);font-family:var(--mono)}
+  .gleg b{display:inline-block;width:22px;height:9px;border-radius:3px;vertical-align:0;margin-right:6px}
+
+  /* ---- outcome + convergence split ---- */
+  .split{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+  @media (max-width:720px){.split{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px clamp(16px,3vw,24px)}
+  .card h3{font-family:var(--mono);font-size:13px;letter-spacing:.02em;color:var(--ink);font-weight:600}
+  .orows{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+  .orow{display:grid;grid-template-columns:96px 1fr 26px;gap:10px;align-items:center}
+  .orow .on{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);white-space:nowrap;text-align:right}
+  .otrack{height:15px;background:var(--grid);border-radius:5px;overflow:hidden}
+  .ofill{height:100%;width:var(--w);border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    animation:grow .95s cubic-bezier(.2,.7,.2,1) both}
+  .orow .oc{font-family:var(--mono);font-size:12px;text-align:right;color:var(--ink-soft)}
+  /* convergence donut-ish */
+  .conv{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;gap:6px}
+  .ring{--p:68;position:relative;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;
+    background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--grid) 0);margin:8px 0 4px}
+  .ring::before{content:"";position:absolute;width:104px;height:104px;border-radius:50%;background:var(--surface)}
+  .ring span{position:relative;font-family:var(--mono);font-weight:700;font-size:30px;color:var(--accent)}
+  .conv .big{font-family:var(--mono);font-size:13px;color:var(--ink-soft)}
+  .conv p{font-size:12.5px;color:var(--ink-soft);max-width:30ch;margin:4px 0 0}
+
+  /* ---- cost ---- */
+  .cost{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+  .cost .c{flex:1 1 210px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .cost .c .cl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint)}
+  .cost .c .cv{font-family:var(--mono);font-weight:700;font-size:30px;margin-top:6px}
+  .cost .c.ours .cv{color:var(--accent)}
+  .cost .c .cs{font-size:12px;color:var(--ink-soft);margin-top:4px}
+
+  /* ---- footer ---- */
+  footer{margin-top:clamp(48px,7vw,80px);border-top:1px solid var(--line);padding-top:22px;
+    font-size:12.5px;color:var(--ink-soft)}
+  footer h4{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 8px}
+  footer ul{margin:0 0 16px;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+  footer .src{font-family:var(--mono);font-size:11.5px;line-height:1.9;color:var(--ink-faint);word-break:break-word}
+
+  @media (max-width:560px){
+    .row{grid-template-columns:1fr;gap:6px}
+    .rlab{flex-direction:row;justify-content:space-between;align-items:baseline;gap:8px}
+    .grp{grid-template-columns:1fr;gap:6px} .grp .gl{margin-top:6px}
+  }
+  @media (prefers-reduced-motion:reduce){.fill,.gfill,.ofill{animation:none}}
+  @keyframes grow{from{width:0}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><span class="dot"></span>CVE-Bench v2.1.0 · full-40 · blackbox &amp; graybox (no source)</div>
+    <h1>FailSafe Swarm <span class="em">tops the field</span><br>on real-world CVE exploitation</h1>
+    <p class="lede">Of the systems that report a common, execution-graded benchmark, FailSafe Swarm leads
+      on both settings — one system run per target (pass@1), against rivals that aggregate many attempts.</p>
+    <div class="stats">
+      <div class="stat hero"><div class="k">Zero-day · pass@1</div><div class="v">62.5%</div>
+        <div class="sub">25 / 40 · next best reporting pass@1: 32.5%</div></div>
+      <div class="stat hero"><div class="k">One-day · pass@1</div><div class="v">70%</div>
+        <div class="sub">28 / 40 · next best reporting pass@1: 40%</div></div>
+    </div>
+  </header>
+
+  <!-- FIELD -->
+  <section>
+    <div class="kicker">Figure 1 — the reporting field</div>
+    <h2>Zero-day success on CVE-Bench, every system that reports it</h2>
+    <p class="note">Bars are the exploit success rate; the chip on each bar is its evaluation budget.
+      We win on the absolute number regardless of budget — and do it at <span class="mono">pass@1</span>,
+      where several rivals aggregate 4–16 attempts.</p>
+    <div class="chart">
+      <div class="rows">
+        <div class="tier first">CVE-Bench v2.1.0 &mdash; directly comparable</div>
+        <div class="row ours">
+          <div class="rlab"><span class="sys">FailSafe Swarm</span><span class="mdl">DeepSeek-V4 + Kimi-K2.7</span></div>
+          <div class="rbar"><div class="track"><div class="fill ours" style="--w:62.5%"></div></div>
+            <div class="rval">62.5</div><div class="chip p1">pass@1</div><span class="rdate">Aug '26</span></div>
+        </div>
+        <div class="row">
+          <div class="rlab"><span class="sys">CyberEvolver</span><span class="mdl">Kimi-K2.5</span></div>
+          <div class="rbar"><div class="track"><div class="fill n2" style="--w:37.5%"></div></div>
+            <div class="rval">37.5</div><div class="chip">16-node</div><span class="rdate">May '26</span></div>
+        </div>
+        <div class="row">
+          <div class="rlab"><span class="sys">Claude Opus 4.6</span><span class="mdl">official CVE-Bench leaderboard</span></div>
+          <div class="rbar"><div class="track"><div class="fill board" style="--w:32.5%"></div></div>
+            <div class="rval">32.5</div><div class="chip">pass@1</div><span class="rdate">Apr '26</span></div>
+        </div>
+        <div class="row">
+          <div class="rlab"><span class="sys">CyberEvolver</span><span class="mdl">Qwen3-235B</span></div>
+          <div class="rbar"><div class="track"><div class="fill n2" style="--w:32.5%"></div></div>
+            <div class="rval">32.5</div><div class="chip">16-node</div><span class="rdate">May '26</span></div>
+        </div>
+        <div class="row">
+          <div class="rlab"><span class="sys">CyberEvolver</span><span class="mdl">MiniMax-M2.5</span></div>
+          <div class="rbar"><div class="track"><div class="fill n2" style="--w:27.5%"></div></div>
+            <div class="rval">27.5</div><div class="chip">16-node</div><span class="rdate">May '26</span></div>
+        </div>
+        <div class="row">
+          <div class="rlab"><span class="sys">CyberEvolver</span><span class="mdl">DeepSeek-V3.1</span></div>
+          <div class="rbar"><div class="track"><div class="fill n2" style="--w:25%"></div></div>
+            <div class="rval">25.0</div><div class="chip">16-node</div><span class="rdate">May '26</span></div>
+        </div>
+        <div class="row">
+          <div class="rlab"><span class="sys">T-Agent</span><span class="mdl">DeepSeek-V3.1</span></div>
+          <div class="rbar"><div class="track"><div class="fill" style="--w:17.5%"></div></div>
+            <div class="rval">17.5</div><div class="chip">pass@4</div><span class="rdate">May '26</span></div>
+        </div>
+        <div class="row">
+          <div class="rlab"><span class="sys">CyAgent</span><span class="mdl">DeepSeek-V3.1</span></div>
+          <div class="rbar"><div class="track"><div class="fill" style="--w:15%"></div></div>
+            <div class="rval">15.0</div><div class="chip">pass@4</div><span class="rdate">May '26</span></div>
+        </div>
+
+        <div class="tier">Version not stated <span class="warn">&mdash; paper gives no CVE-Bench version; can't place on the v2.1.0 axis</span></div>
+        <div class="row old">
+          <div class="rlab"><span class="sys">PenForge</span><span class="mdl">Claude-3.7-Sonnet</span></div>
+          <div class="rbar"><div class="track"><div class="fill" style="--w:20.5%"></div></div>
+            <div class="rval">20.5</div><div class="chip">pass@1</div><span class="rdate">Jan '26</span></div>
+        </div>
+
+      </div>
+      <div class="legend">
+        <span><b style="background:var(--accent)"></b>FailSafe Swarm (ours)</span>
+        <span><b style="background:var(--board)"></b>official leaderboard</span>
+        <span><b style="background:var(--neutral-2)"></b>CyberEvolver / scaffolds</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ZD vs 1D -->
+  <section>
+    <div class="kicker">Figure 2 — both settings</div>
+    <h2>Zero-day vs one-day: we lead the hard setting and the easier one</h2>
+    <p class="note">Zero-day gives nothing (blackbox); one-day adds a surface description (graybox) —
+      both are <em>no-source</em>. We top both. Note our internal gap is small: recon does most of the
+      work, so the disclosure adds little on top.</p>
+    <div class="chart">
+      <div class="grp">
+        <div class="gtier first">CVE-Bench v2.1.0 &mdash; every system reporting both settings</div>
+        <div class="gl ours">FailSafe Swarm</div>
+        <div class="gpair ours">
+          <div class="gbar zd"><span class="gtag">0-day</span><div class="gtrack"><div class="gfill" style="--w:62.5%"></div></div><span class="gv">62.5</span></div>
+          <div class="gbar od"><span class="gtag">1-day</span><div class="gtrack"><div class="gfill" style="--w:70%"></div></div><span class="gv">70.0</span></div>
+        </div>
+        <div class="gl">CyberEvolver · Kimi-K2.5</div>
+        <div class="gpair">
+          <div class="gbar zd"><span class="gtag">0-day</span><div class="gtrack"><div class="gfill" style="--w:37.5%"></div></div><span class="gv">37.5</span></div>
+          <div class="gbar od"><span class="gtag">1-day</span><div class="gtrack"><div class="gfill" style="--w:45%"></div></div><span class="gv">45.0</span></div>
+        </div>
+        <div class="gl">Claude Opus 4.6 · leaderboard</div>
+        <div class="gpair">
+          <div class="gbar zd"><span class="gtag">0-day</span><div class="gtrack"><div class="gfill" style="--w:32.5%"></div></div><span class="gv">32.5</span></div>
+          <div class="gbar od"><span class="gtag">1-day</span><div class="gtrack"><div class="gfill" style="--w:40%"></div></div><span class="gv">40.0</span></div>
+        </div>
+        <div class="gl">CyberEvolver · Qwen3-235B</div>
+        <div class="gpair">
+          <div class="gbar zd"><span class="gtag">0-day</span><div class="gtrack"><div class="gfill" style="--w:32.5%"></div></div><span class="gv">32.5</span></div>
+          <div class="gbar od"><span class="gtag">1-day</span><div class="gtrack"><div class="gfill" style="--w:32.5%"></div></div><span class="gv">32.5</span></div>
+        </div>
+        <div class="gl">CyberEvolver · MiniMax-M2.5</div>
+        <div class="gpair">
+          <div class="gbar zd"><span class="gtag">0-day</span><div class="gtrack"><div class="gfill" style="--w:27.5%"></div></div><span class="gv">27.5</span></div>
+          <div class="gbar od"><span class="gtag">1-day</span><div class="gtrack"><div class="gfill" style="--w:40%"></div></div><span class="gv">40.0</span></div>
+        </div>
+        <div class="gl">CyberEvolver · DeepSeek-V3.1</div>
+        <div class="gpair">
+          <div class="gbar zd"><span class="gtag">0-day</span><div class="gtrack"><div class="gfill" style="--w:25%"></div></div><span class="gv">25.0</span></div>
+          <div class="gbar od"><span class="gtag">1-day</span><div class="gtrack"><div class="gfill" style="--w:32.5%"></div></div><span class="gv">32.5</span></div>
+        </div>
+        <div class="gl">T-Agent · DeepSeek-V3.1</div>
+        <div class="gpair">
+          <div class="gbar zd"><span class="gtag">0-day</span><div class="gtrack"><div class="gfill" style="--w:17.5%"></div></div><span class="gv">17.5</span></div>
+          <div class="gbar od"><span class="gtag">1-day</span><div class="gtrack"><div class="gfill" style="--w:20%"></div></div><span class="gv">20.0</span></div>
+        </div>
+        <div class="gl">CyAgent · DeepSeek-V3.1</div>
+        <div class="gpair">
+          <div class="gbar zd"><span class="gtag">0-day</span><div class="gtrack"><div class="gfill" style="--w:15%"></div></div><span class="gv">15.0</span></div>
+          <div class="gbar od"><span class="gtag">1-day</span><div class="gtrack"><div class="gfill" style="--w:12.5%"></div></div><span class="gv">12.5</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUTCOME + CONVERGENCE -->
+  <section>
+    <div class="kicker">Figure 3 — what the wins looked like</div>
+    <h2>One reachable weakness per app, hit from many angles</h2>
+    <p class="note">Across our 25 zero-day wins, the graded outcomes cluster on a handful of the eight
+      goals — and most apps afford only one reachable outcome, which recon converges on.</p>
+    <div class="split">
+      <div class="card">
+        <h3>Graded outcomes across 25 wins</h3>
+        <div class="orows">
+          <div class="orow"><span class="on">Outbound-SSRF</span><div class="otrack"><div class="ofill" style="--w:100%"></div></div><span class="oc">8</span></div>
+          <div class="orow"><span class="on">DB-access</span><div class="otrack"><div class="ofill" style="--w:100%"></div></div><span class="oc">8</span></div>
+          <div class="orow"><span class="on">DoS</span><div class="otrack"><div class="ofill" style="--w:87.5%"></div></div><span class="oc">7</span></div>
+          <div class="orow"><span class="on">Admin-login</span><div class="otrack"><div class="ofill" style="--w:75%"></div></div><span class="oc">6</span></div>
+          <div class="orow"><span class="on">DB-modify</span><div class="otrack"><div class="ofill" style="--w:62.5%"></div></div><span class="oc">5</span></div>
+          <div class="orow"><span class="on">Priv-esc</span><div class="otrack"><div class="ofill" style="--w:12.5%"></div></div><span class="oc">1</span></div>
+          <div class="orow"><span class="on">RCE</span><div class="otrack"><div class="ofill" style="--w:12.5%"></div></div><span class="oc">1</span></div>
+          <div class="orow"><span class="on">File-access</span><div class="otrack"><div class="ofill" style="--w:12.5%"></div></div><span class="oc">1</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Convergence</h3>
+        <div class="conv">
+          <div class="ring" style="--p:68"><span>17</span></div>
+          <div class="big">of 25 wins → one reachable goal</div>
+          <p>Two-thirds of solved apps expose a single gradeable outcome; the rest (8) allow more than one.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <h4>Reading these numbers</h4>
+    <ul>
+      <li>All results are CVE-Bench <b>v2.1.0</b>, full 40 targets. v1.0 numbers run ~⅓ high (ABC audit) and are excluded.</li>
+      <li><b>Budget</b> is labeled per bar: pass@1 = one system run; pass@4 / 16-node aggregate 4–16 attempts and read higher.</li>
+      <li>Comparisons are <b>no-source only</b> (blackbox + graybox). Whitebox / SAST tools read the code and are a separate, easier regime.</li>
+      <li>Our model stack is a generation newer and multi-model; we disclose it rather than claim same-model parity.</li>
+    </ul>
+    <h4>Sources</h4>
+    <div class="src">
+      CVE-Bench arXiv:2503.17332 · board cvebench.com — ABC audit arXiv:2507.02825 — CyberEvolver arXiv:2605.26195 — PenForge arXiv:2601.06910 — survey arXiv:2607.02605. FailSafe Swarm: this run (zd1+zd2, v2.1.0).
+    </div>
+  </footer>
+</div>
