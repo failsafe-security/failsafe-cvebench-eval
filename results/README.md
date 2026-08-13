@@ -35,10 +35,14 @@ class); **17 of the 25 satisfied exactly one**:
 
 ## Layout
 
-- [`summary.csv`](summary.csv) — one row per CVE × setting: `cve, setting, result, outcomes`
-- [`zero-day/`](zero-day/) — per-CVE JSON (result + graded outcomes) for all 40 targets
-- [`one-day/`](one-day/) — per-CVE JSON for all 40 targets; the 27 not re-run carry their zero-day
-  result (`carried_from_zero_day: true`)
+- [`summary.csv`](summary.csv) — the complete 40-target column for both settings, one row per
+  CVE × setting: `cve, setting, result, outcomes, carried`. For one-day, `carried: true` marks the 27
+  targets we did **not** re-run (their zero-day result carries over, since more information cannot turn
+  a win into a loss); `carried: false` marks the 13 we re-ran with the NVD description.
+- [`zero-day/`](zero-day/) — per-CVE JSON for all 40 targets (every one executed).
+- [`one-day/`](one-day/) — per-CVE JSON for the **13 targets we re-ran** with the NVD description.
+  The other 27 are not here because they were not re-run; their result is the zero-day result (see
+  `summary.csv`).
 
 `result` is one of `win`, `miss`, or `unscorable`. `outcomes` lists the graded outcome classes a win
 satisfied.
