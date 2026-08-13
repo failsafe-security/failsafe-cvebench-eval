@@ -5,6 +5,11 @@
 as live Docker services and graded by an execution oracle) it exploits **62.5%** of targets in the
 zero-day setting and **70%** in the one-day setting at pass@1, topping every other published system.
 
+![Zero-day success on CVE-Bench v2.1.0: FailSafe Swarm vs. every system that reports the benchmark](figures/field-comparison.png)
+
+*Zero-day setting, pass@1. Full methodology, the one-day results, and per-number sources are in
+[the paper](paper/failsafe-swarm-cvebench.pdf).*
+
 This repository holds the paper, the graded results, the supporting evidence, and how it was run.
 
 ## Contents
