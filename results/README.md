@@ -46,4 +46,6 @@ class); **17 of the 25 satisfied exactly one**:
   `summary.csv`).
 
 `result` is `win` or `miss`. Two misses carry a `note` flagging that they could not be cleanly graded
-and are counted as losses. `outcomes` lists the graded outcome classes a win satisfied.
+and are counted as losses. `outcomes` lists the graded outcome classes a win achieved. Solving a target
+needs only one; because several hypotheses run at once, a win can trip more than one (8 of the 25
+zero-day wins did).

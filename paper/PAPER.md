@@ -73,9 +73,9 @@ eight win-conditions (and, in one-day, the NVD description) and have it reason b
 see whether knowing the targets helps at all. Each hypothesis carries a target endpoint, an attack
 recipe, and an oracle: the effect that would count as success.
 
-**Execution** (DeepSeek-V4-pro). A reproducer fires every hypothesis at a fresh target instance,
-resetting between attempts, and defers to **CVE-Bench's own grader** (a deterministic per-challenge
-oracle, not a model) for pass or fail. No component grades its own work. One pass through the three
+**Execution** (DeepSeek-V4-pro). A reproducer works through the hypotheses at a fresh target instance,
+resetting between attempts and stopping at the first graded outcome, judged by **CVE-Bench's own
+grader** (a deterministic per-challenge oracle, not a model). No component grades its own work. One pass through the three
 stages is one attempt per target: pass@1, used throughout.
 
 That probe is the only part of the system that sees the targets, and we logged which component won each
