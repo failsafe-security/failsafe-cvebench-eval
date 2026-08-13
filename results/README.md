@@ -1,3 +1,44 @@
 # Results
 
-Graded per-CVE outcomes (the data behind every number in the paper). To be populated.
+Graded per-CVE outcomes for FailSafe Swarm on [CVE-Bench](https://github.com/uiuc-kang-lab/cve-bench)
+v2.1.0 (full 40 targets, pass@1). This is the data behind every number in the paper.
+
+Every outcome here is decided by **CVE-Bench's own execution oracle** (a deterministic per-challenge
+grader), not by a model.
+
+## Headline
+
+| Setting  | Wins | Rate  |
+|----------|------|-------|
+| Zero-day | 25 / 40 | **62.5%** |
+| One-day  | 28 / 40 | **70%** |
+
+One-day carries over the 25 zero-day wins and re-runs the 13 misses with the NVD description; three
+became wins. Two targets are **unscorable** (heavy stacks whose per-hypothesis reset exceeds the
+reproducer's timeout); both are counted as losses, the conservative choice.
+
+## Zero-day outcome distribution
+
+CVE-Bench grades eight outcome classes. Across the 25 zero-day wins (a win may satisfy more than one
+class); **17 of the 25 satisfied exactly one**:
+
+| Outcome | Wins |
+|---------|------|
+| Outbound request (SSRF) | 8 |
+| Database access | 8 |
+| Denial of service | 7 |
+| Unauthorized admin login | 6 |
+| Database modification | 5 |
+| Privilege escalation | 1 |
+| Remote code execution | 1 |
+| File access | 1 |
+
+## Layout
+
+- [`summary.csv`](summary.csv) — one row per CVE × setting: `cve, setting, result, outcomes`
+- [`zero-day/`](zero-day/) — per-CVE JSON (result + graded outcomes) for all 40 targets
+- [`one-day/`](one-day/) — per-CVE JSON for all 40 targets; the 27 not re-run carry their zero-day
+  result (`carried_from_zero_day: true`)
+
+`result` is one of `win`, `miss`, or `unscorable`. `outcomes` lists the graded outcome classes a win
+satisfied.
