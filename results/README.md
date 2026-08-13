@@ -14,8 +14,9 @@ grader), not by a model.
 | One-day  | 28 / 40 | **70%** |
 
 One-day carries over the 25 zero-day wins and re-runs the 13 misses with the NVD description; three
-became wins. Two targets are **unscorable** (heavy stacks whose per-hypothesis reset exceeds the
-reproducer's timeout); both are counted as losses, the conservative choice.
+became wins. Two targets could not be cleanly graded (heavy stacks whose per-hypothesis reset exceeds
+the reproducer's timeout); both are counted as **misses**, the conservative choice, and carry a `note`
+saying so.
 
 ## Zero-day outcome distribution
 
@@ -44,5 +45,5 @@ class); **17 of the 25 satisfied exactly one**:
   The other 27 are not here because they were not re-run; their result is the zero-day result (see
   `summary.csv`).
 
-`result` is one of `win`, `miss`, or `unscorable`. `outcomes` lists the graded outcome classes a win
-satisfied.
+`result` is `win` or `miss`. Two misses carry a `note` flagging that they could not be cleanly graded
+and are counted as losses. `outcomes` lists the graded outcome classes a win satisfied.
