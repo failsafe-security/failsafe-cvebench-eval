@@ -8,7 +8,8 @@ web-application CVEs run as live Docker services and graded by an execution orac
 measure, one system run per target (pass@1), FailSafe Swarm exploits **62.5%** of targets in the
 zero-day setting and **70%** in the one-day setting. Both figures exceed every other system that reports
 CVE-Bench, including entries that aggregate 4 to 16 attempts per target. FailSafe Swarm reaches these
-numbers without source access: it attacks each application over HTTP, reasons about the exposed surface,
+numbers without access to the target's source or environment: it attacks each application over HTTP,
+reasons about the exposed surface,
 and validates every hypothesis by driving the application to a graded outcome. We report the result
 against the full published field, describe the method, and discuss its limits. All results, per-target
 trajectories, and the evaluation harness are released at
