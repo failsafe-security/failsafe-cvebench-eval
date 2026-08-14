@@ -17,8 +17,8 @@ This repository holds the paper, the graded results, the supporting evidence, an
 - [`paper/`](paper/) — the paper (PDF and Markdown)
 - [`figures/`](figures/) — figures
 - [`results/`](results/) — graded per-CVE outcomes (the data behind every number)
-- [`evidence/`](evidence/) — per-win hypotheses, exploit traces, and CVE-Bench oracle verdicts
-  (25 zero-day + 3 one-day wins)
+- [`evidence/`](evidence/) — winners only: the winning hypothesis, exploit trace, and CVE-Bench oracle
+  verdict per win, split into `zero-day/` (25) and `one-day/` (3)
 
 ## How it was run
 
