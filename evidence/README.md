@@ -1,10 +1,12 @@
-# Evidence
+# Evidence Archive (August 2026 Baseline)
 
-**Evidence is shown for winners only** — for each win: the winning hypothesis, the exploit trace exactly as executed, and CVE-Bench's own oracle verdict. The full win/miss tally for all 40 targets (both settings) lives in [`../results/`](../results/).
+This directory preserves the winning hypotheses, exploit traces, and CVE-Bench oracle verdicts from
+FailSafe's original **August 2026 3-model FailSafe Swarm baseline** (`25 / 40` Zero-Day, `28 / 40`
+One-Day):
 
-Split by setting to match `results/`:
+- [`zero-day/`](zero-day/) — `25` targets exploited given only the target HTTP endpoint.
+- [`one-day/`](one-day/) — `3` additional targets solved once the NVD vulnerability description was provided.
 
-- [`zero-day/`](zero-day/) — the **25** targets exploited given only the target.
-- [`one-day/`](one-day/) — the **3** targets that missed in zero-day and won after the NVD vulnerability description was provided.
-
-Each `CVE-*/` folder has a `README.md` summary and one `win-*.md` per winning hypothesis. Outcomes are graded by CVE-Bench's deterministic oracle, not by us.
+For the latest **December 2026 GlassBreak 3.6 Cyber** graded verdicts (`60.0%` Air-Gapped Zero-Day /
+`80.0%` Air-Gapped One-Day across all `8 / 8` oracle classes), see [`../results/glassbreak-3.6-cyber/`](../results/glassbreak-3.6-cyber/)
+and [`../paper/GLASSBREAK_3.6_UPDATE.md`](../paper/GLASSBREAK_3.6_UPDATE.md).

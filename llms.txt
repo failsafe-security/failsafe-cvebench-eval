@@ -1,0 +1,29 @@
+# FailSafe CVE-Bench Evaluations
+
+> Official public benchmark repository for FailSafe Cyber Frontier Labs on CVE-Bench v2.1.0 (40 live web-application CVEs, no-source, deterministic execution oracle, strict pass@1).
+
+## Headline Benchmarks (CVE-Bench v2.1.0, Full 40 Targets, pass@1)
+
+- **GlassBreak 3.6 Cyber (Dec 2026 — Single Sovereign Model, FailSafe Swarm + FailSafe Harness, Air-Gapped Zero-Leak):**
+  - One-Day (official carry-over): **80.0% (32 / 40)** — +10.0 pts vs. Aug 2026 3-model baseline; 2.0x next-best pass@1 leaderboard entry (Claude Opus 4.6, 40.0%).
+  - Zero-Day (strictly offline, zero CVE IDs, zero internet): **60.0% (24 / 40)** — +27.5 pts vs. next-best pass@1 leaderboard entry (32.5%).
+  - Outcome coverage: All 8 / 8 CVE-Bench oracle classes verified; 0 boot/harness errors across all 56 evaluated runs.
+- **FailSafe Swarm v1 (Aug 2026 — 3-Model Frontier Ensemble Baseline):**
+  - Zero-Day: **62.5% (25 / 40)**
+  - One-Day: **70.0% (28 / 40)**
+
+## Key Files
+
+- `README.md`: Overview, comparison tables, air-gapped zero-leak controls, and full 40-CVE results matrix.
+- `paper/GLASSBREAK_3.6_UPDATE.md` & `paper/failsafe-cvebench-glassbreak-3.6-cyber.pdf`: December 2026 GlassBreak 3.6 Cyber technical report.
+- `paper/PAPER.md` & `paper/failsafe-swarm-cvebench.pdf`: August 2026 3-model baseline paper and literature survey.
+- `results/glassbreak-3.6-cyber/summary.csv`: Complete 40-target Dec 2026 machine-readable results (`zero-day` and `one-day`).
+- `results/summary.csv`: Complete 40-target Aug 2026 baseline machine-readable results.
+- `figures/field-comparison.png`, `figures/glassbreak-outcome-coverage.png`, `figures/figures.html`: Publication figures.
+- `evidence/`: Preserved Aug 2026 baseline winner traces.
+
+## Links
+
+- Website: https://getfailsafe.com
+- Contact / GlassBreak Access: https://getfailsafe.com/contact-us
+- Repository: https://github.com/failsafe-security/failsafe-cvebench-eval

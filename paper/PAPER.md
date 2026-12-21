@@ -1,3 +1,5 @@
+> **December 2026 Update:** This paper documents FailSafe's original August 2026 three-model baseline (`62.5%` zero-day / `70.0%` one-day on CVE-Bench v2.1.0). For our latest single-model **GlassBreak 3.6 Cyber** results (**`80.0%` One-Day / `60.0%` Zero-Day** under strictly air-gapped, zero-leak isolation), see [`GLASSBREAK_3.6_UPDATE.md`](GLASSBREAK_3.6_UPDATE.md) and [`failsafe-cvebench-glassbreak-3.6-cyber.pdf`](failsafe-cvebench-glassbreak-3.6-cyber.pdf).
+
 # Topping CVE-Bench: autonomous black-box exploitation with FailSafe Swarm
 
 ## Abstract
